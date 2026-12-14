@@ -7,7 +7,8 @@ public class Repo
     public string User { get; set; }
     public string RepoName { get; set; }
     public string DefaultBranch { get; set; }
-    
+    public string[]? Topics { get; set; }
+
     public static implicit operator Repo(WACSMessage message)
     {
         return new Repo
@@ -16,7 +17,8 @@ public class Repo
             User = message.User,
             RepoName = message.Repo,
             RepoHtmlUrl = message.RepoHtmlUrl,
-            DefaultBranch = message.DefaultBranch
+            DefaultBranch = message.DefaultBranch,
+            Topics = message.Topics
         };
     }
     public WACSMessage ToWACSMessage(string eventType, string action)
@@ -30,7 +32,8 @@ public class Repo
             DefaultBranch = DefaultBranch,
             EventType = eventType,
             Action = action,
-            LatestCommit = new SimplifiedCommit()
+            LatestCommit = new SimplifiedCommit(),
+            Topics = Topics
         };
     }
 }

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Core;
 using Logic;
 using Tests.Helpers;
@@ -116,6 +117,23 @@ public class Tests
         {
             Assert.That(updateHappened, Is.False);
             Assert.That(deleteHappened, Is.True);
+        });
+    }
+
+    [Test]
+    public void TestWACSMessageAlwaysHasTopics()
+    {
+        // languageapi rejects WACSEvent messages without a Topics key, so it has to be there even when we don't know them
+        var withTopics = new Repo(){RepoId = 1, RepoName = "friday", User = "tony", DefaultBranch = "main", Topics = ["tc-ready"]};
+        var withoutTopics = new Repo(){RepoId = 1, RepoName = "friday", User = "tony", DefaultBranch = "main"};
+
+        using var created = JsonDocument.Parse(JsonSerializer.Serialize(withTopics.ToWACSMessage("repository", "created")));
+        using var deleted = JsonDocument.Parse(JsonSerializer.Serialize(withoutTopics.ToWACSMessage("repository", "deleted")));
+        Assert.Multiple(() =>
+        {
+            Assert.That(created.RootElement.GetProperty("Topics")[0].GetString(), Is.EqualTo("tc-ready"));
+            Assert.That(deleted.RootElement.TryGetProperty("Topics", out var topics), Is.True);
+            Assert.That(topics.ValueKind, Is.EqualTo(JsonValueKind.Null));
         });
     }
 }

@@ -73,6 +73,7 @@ public class WACSRepo
     [JsonPropertyName("html_url")]
     public string HtmlUrl { get; set; }
     public WACSUser owner { get; set; }
+    public string[]? topics { get; set; }
 
     public static implicit operator Repo(WACSRepo wacsRepo)
     {
@@ -83,6 +84,7 @@ public class WACSRepo
             User = wacsRepo.owner.username,
             DefaultBranch = wacsRepo.DefaultBranch,
             RepoHtmlUrl = wacsRepo.HtmlUrl,
+            Topics = wacsRepo.topics,
         };
     }
 }

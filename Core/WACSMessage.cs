@@ -11,4 +11,5 @@ public class WACSMessage
     public string Action { get; set; }
     public string EventType { get; set; }
     public SimplifiedCommit LatestCommit { get; set; }
+    public string[]? Topics { get; set; }
 }
