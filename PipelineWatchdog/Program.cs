@@ -37,6 +37,12 @@ class Program
             config.AddServiceBusClient(builder.Configuration.GetConnectionString("ServiceBus")).WithName("ServiceBusClient");
         });
         builder.Services.AddSingleton<IRepoDataSource, TableStorageDataSource>();
+        builder.Services.AddHttpClient(nameof(GiteaRepoSource), client =>
+            {
+                client.BaseAddress = new Uri(builder.Configuration["WACSUrl"] + "/api/v1/");
+            })
+            // Retries transient failures (5xx, 408, 429, network errors) with exponential backoff and jitter
+            .AddStandardResilienceHandler();
         builder.Services.AddSingleton<IRepoSource, GiteaRepoSource>();
         builder.Services.AddSingleton<IReprocessor, ServiceBusReprocessor>();
         builder.Services.AddSingleton<WatchdogMetrics>();
