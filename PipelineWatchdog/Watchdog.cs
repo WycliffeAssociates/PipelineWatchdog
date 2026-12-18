@@ -37,7 +37,15 @@ public class WatchdogService : BackgroundService
             // Start span here because we need it to actually complete
             using var activity = _activitySource.StartActivity();
             _logger.LogInformation("Watchdog task running at: {Time}", DateTimeOffset.Now);
-            await _logic.RunAsync();
+            try
+            {
+                await _logic.RunAsync();
+            }
+            catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
+            {
+                // Skip this cycle rather than reconcile against incomplete data; try again next interval
+                _logger.LogError(ex, "Reconcile run failed, will retry in {Interval}", _interval);
+            }
             await Task.Delay(_interval, stoppingToken);
         }
     }
